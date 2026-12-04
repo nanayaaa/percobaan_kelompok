@@ -20,7 +20,7 @@ data class Transaksi(
     val nominal: Int,               // Jumlah uang dalam rupiah, misalnya 15000
     val kategori: String,           // Salah satu dari daftarKategori
     val tanggal: String = tanggalHariIni(), // Tanggal input pengeluaran
-    val fotoUri: String? = null     // Alamat foto bukti (URI galeri atau URL internet), boleh null
+    val fotoUri: String? = null     // Alamat URI foto bukti dari galeri HP, boleh null
 )
 
 // Saldo awal sebelum dikurangi daftar transaksi (2.000.000 - 85.000 = 1.915.000)

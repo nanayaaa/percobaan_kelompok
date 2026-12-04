@@ -168,15 +168,6 @@ fun FormScreen(
 
             Text("Foto Bukti (Opsional)", fontWeight = FontWeight.SemiBold)
 
-            OutlinedTextField(
-                value = fotoUri ?: "",
-                onValueChange = { teks -> fotoUri = teks.ifBlank { null } },
-                label = { Text("URL Foto / URI") },
-                placeholder = { Text("https://... atau pilih dari galeri") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
