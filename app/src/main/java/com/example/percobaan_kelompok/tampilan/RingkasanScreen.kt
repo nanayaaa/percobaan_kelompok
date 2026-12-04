@@ -1,51 +1,113 @@
 package com.example.percobaan_kelompok.tampilan
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.percobaan_kelompok.model.Transaksi
+import com.example.percobaan_kelompok.model.contohTransaksi
+import com.example.percobaan_kelompok.model.daftarKategori
+import com.example.percobaan_kelompok.model.formatRupiah
 
-// Data contoh milik layar ini sendiri: kategori dan bagian (0.0 - 1.0)
-private val contohKategori = listOf(
-    Triple("Makan", "Rp15.000", 0.18f),
-    Triple("Transport", "Rp12.000", 0.14f),
-    Triple("Kuliah", "Rp8.000", 0.09f),
-    Triple("Lainnya", "Rp50.000", 0.59f)
-)
-
-// KONTRAK (jangan diubah):
-// onKembali = kembali ke layar sebelumnya
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RingkasanScreen(onKembali: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Ringkasan", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+fun RingkasanScreen(
+    sisaSaldo: Int,
+    daftarTransaksi: List<Transaksi>,
+    onKeluar: () -> Unit,
+    bottomBar: @Composable () -> Unit = {}
+) {
+    val totalPengeluaran = daftarTransaksi.sumOf { it.nominal }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text("Total pengeluaran")
-                Text("Rp85.000", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
-        // Satu blok per kategori: nama + jumlah, lalu batang progres
-        for ((nama, jumlah, bagian) in contohKategori) {
-            Column {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(nama, fontWeight = FontWeight.SemiBold)
-                    Text(jumlah)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Ringkasan") },
+                actions = {
+                    TextButton(onClick = onKeluar) {
+                        Text("Keluar", color = MaterialTheme.colorScheme.error)
+                    }
                 }
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(progress = { bagian }, modifier = Modifier.fillMaxWidth())
+            )
+        },
+        bottomBar = bottomBar
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text("Total pengeluaran")
+                    Text(
+                        text = formatRupiah(totalPengeluaran),
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${daftarTransaksi.size} transaksi · Sisa saldo ${formatRupiah(sisaSaldo)}",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            for (kategori in daftarKategori) {
+                val jumlahKategori = daftarTransaksi
+                    .filter { it.kategori == kategori }
+                    .sumOf { it.nominal }
+                val bagian = if (totalPengeluaran == 0) 0f else jumlahKategori.toFloat() / totalPengeluaran
+
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(kategori, fontWeight = FontWeight.SemiBold)
+                        Text("${formatRupiah(jumlahKategori)} (${(bagian * 100).toInt()}%)")
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { bagian },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
+    }
+}
 
-        Spacer(Modifier.weight(1f))
-        Button(onClick = onKembali, modifier = Modifier.fillMaxWidth()) { Text("Kembali ke beranda") }
+@Preview(showBackground = true)
+@Composable
+fun PratinjauRingkasan() {
+    MaterialTheme {
+        RingkasanScreen(
+            sisaSaldo = 1_915_000,
+            daftarTransaksi = contohTransaksi,
+            onKeluar = {},
+            bottomBar = { BarBawah(ruteAktif = Rute.RINGKASAN, onPilih = {}) }
+        )
     }
 }
