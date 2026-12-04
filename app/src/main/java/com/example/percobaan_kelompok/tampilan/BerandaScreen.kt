@@ -1,7 +1,5 @@
 package com.example.percobaan_kelompok.tampilan
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,17 +45,6 @@ import com.example.percobaan_kelompok.model.Transaksi
 import com.example.percobaan_kelompok.model.contohTransaksi
 import com.example.percobaan_kelompok.model.formatRupiah
 
-// Membagikan ringkasan satu transaksi ke aplikasi lain (WhatsApp, catatan, email, dll.)
-fun bagikanTransaksi(context: Context, transaksi: Transaksi) {
-    val intent = Intent(Intent.ACTION_SEND)
-    intent.type = "text/plain"
-    intent.putExtra(
-        Intent.EXTRA_TEXT,
-        "Pengeluaran ${transaksi.nama} (${transaksi.kategori}, ${transaksi.tanggal}): ${formatRupiah(transaksi.nominal)}"
-    )
-    context.startActivity(Intent.createChooser(intent, "Bagikan lewat"))
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BerandaScreen(
@@ -67,7 +54,6 @@ fun BerandaScreen(
     onTambah: () -> Unit,
     onEdit: (Int) -> Unit,
     onHapus: (Int) -> Unit,
-    onBagikan: (Transaksi) -> Unit,
     onTambahSaldo: (Int) -> Unit,
     onKeluar: () -> Unit,
     bottomBar: @Composable () -> Unit = {}
@@ -142,7 +128,6 @@ fun BerandaScreen(
                 items(daftarTransaksi.reversed(), key = { it.id }) { transaksi ->
                     KartuTransaksi(
                         transaksi = transaksi,
-                        onBagikan = { onBagikan(transaksi) },
                         onEdit = { onEdit(transaksi.id) },
                         onHapus = { onHapus(transaksi.id) }
                     )
@@ -165,7 +150,6 @@ fun BerandaScreen(
 @Composable
 private fun KartuTransaksi(
     transaksi: Transaksi,
-    onBagikan: () -> Unit,
     onEdit: () -> Unit,
     onHapus: () -> Unit
 ) {
@@ -242,7 +226,6 @@ private fun KartuTransaksi(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onBagikan) { Text("Bagikan") }
                 TextButton(onClick = onEdit) { Text("Edit") }
                 TextButton(onClick = onHapus) {
                     Text("Hapus", color = MaterialTheme.colorScheme.error)
@@ -305,7 +288,6 @@ fun PratinjauBeranda() {
             onTambah = {},
             onEdit = {},
             onHapus = {},
-            onBagikan = {},
             onTambahSaldo = {},
             onKeluar = {},
             bottomBar = { BarBawah(ruteAktif = Rute.BERANDA, onPilih = {}) }

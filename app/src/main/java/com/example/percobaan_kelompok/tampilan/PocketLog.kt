@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -68,7 +67,6 @@ fun BarBawah(ruteAktif: String?, onPilih: (String) -> Unit) {
 
 @Composable
 fun PocketLogApp(sesi: SesiLogin) {
-    val context = LocalContext.current
     val navController = rememberNavController()
     val entryAktif by navController.currentBackStackEntryAsState()
     val ruteAktif = entryAktif?.destination?.route
@@ -141,7 +139,6 @@ fun PocketLogApp(sesi: SesiLogin) {
                 onTambah = { navController.navigate("form") },
                 onEdit = { id -> navController.navigate("form?id=$id") },
                 onHapus = { id -> daftarTransaksi.removeAll { it.id == id } },
-                onBagikan = { transaksi -> bagikanTransaksi(context, transaksi) },
                 onTambahSaldo = { jumlah -> if (jumlah > 0) saldoMasuk += jumlah },
                 onKeluar = aksiKeluar,
                 bottomBar = barBawah
