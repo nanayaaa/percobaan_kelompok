@@ -1,4 +1,4 @@
-package com.example.percobaan_kelompok.tampilan
+package com.example.percobaan_kelompok.layar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -107,7 +107,11 @@ fun PratinjauRingkasan() {
             sisaSaldo = 1_915_000,
             daftarTransaksi = contohTransaksi,
             onKeluar = {},
-            bottomBar = { BarBawah(ruteAktif = Rute.RINGKASAN, onPilih = {}) }
+            bottomBar = {
+                _root_ide_package_.com.example.percobaan_kelompok.navigasi.BarBawah(
+                    ruteAktif = _root_ide_package_.com.example.percobaan_kelompok.navigasi.Rute.RINGKASAN,
+                    onPilih = {})
+            }
         )
     }
 }

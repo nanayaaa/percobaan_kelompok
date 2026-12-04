@@ -1,4 +1,4 @@
-package com.example.percobaan_kelompok.tampilan
+package com.example.percobaan_kelompok.navigasi
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -113,7 +113,7 @@ fun PocketLogApp(sesi: SesiLogin) {
         composable(Rute.LOGIN) {
             var pesanError by remember { mutableStateOf<String?>(null) }
 
-            LoginScreen(
+            _root_ide_package_.com.example.percobaan_kelompok.layar.LoginScreen(
                 pesanError = pesanError,
                 onMasuk = { username, password ->
                     val userBersih = username.trim()
@@ -132,7 +132,7 @@ fun PocketLogApp(sesi: SesiLogin) {
 
         // 2. Layar Beranda (tab utama)
         composable(Rute.BERANDA) {
-            BerandaScreen(
+            _root_ide_package_.com.example.percobaan_kelompok.layar.BerandaScreen(
                 username = sesi.username(),
                 sisaSaldo = sisaSaldo,
                 daftarTransaksi = daftarTransaksi,
@@ -147,7 +147,7 @@ fun PocketLogApp(sesi: SesiLogin) {
 
         // 3. Layar Ringkasan (tab utama)
         composable(Rute.RINGKASAN) {
-            RingkasanScreen(
+            _root_ide_package_.com.example.percobaan_kelompok.layar.RingkasanScreen(
                 sisaSaldo = sisaSaldo,
                 daftarTransaksi = daftarTransaksi,
                 onKeluar = aksiKeluar,
@@ -168,7 +168,7 @@ fun PocketLogApp(sesi: SesiLogin) {
             val id = entry.arguments?.getInt("id") ?: -1
             val dataLama = if (id >= 0) daftarTransaksi.find { it.id == id } else null
 
-            FormScreen(
+            _root_ide_package_.com.example.percobaan_kelompok.layar.FormScreen(
                 transaksiAwal = dataLama,
                 sisaSaldo = sisaSaldo,
                 onSimpan = { nama, nominal, kategori, fotoUri ->

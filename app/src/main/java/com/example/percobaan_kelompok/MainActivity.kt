@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.percobaan_kelompok.tampilan.PocketLogApp
+import com.example.percobaan_kelompok.navigasi.PocketLogApp
 import com.example.percobaan_kelompok.ui.theme.Percobaan_KelompokTheme
 import com.example.percobaan_kelompok.util.SesiLogin
 

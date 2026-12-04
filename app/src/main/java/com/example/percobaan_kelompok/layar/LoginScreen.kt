@@ -1,4 +1,4 @@
-package com.example.percobaan_kelompok.tampilan
+package com.example.percobaan_kelompok.layar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

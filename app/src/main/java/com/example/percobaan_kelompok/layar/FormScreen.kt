@@ -1,4 +1,4 @@
-package com.example.percobaan_kelompok.tampilan
+package com.example.percobaan_kelompok.layar
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest

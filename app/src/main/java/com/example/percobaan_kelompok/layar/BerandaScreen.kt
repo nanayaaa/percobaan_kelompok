@@ -1,4 +1,4 @@
-package com.example.percobaan_kelompok.tampilan
+package com.example.percobaan_kelompok.layar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -290,7 +290,11 @@ fun PratinjauBeranda() {
             onHapus = {},
             onTambahSaldo = {},
             onKeluar = {},
-            bottomBar = { BarBawah(ruteAktif = Rute.BERANDA, onPilih = {}) }
+            bottomBar = {
+                _root_ide_package_.com.example.percobaan_kelompok.navigasi.BarBawah(
+                    ruteAktif = _root_ide_package_.com.example.percobaan_kelompok.navigasi.Rute.BERANDA,
+                    onPilih = {})
+            }
         )
     }
 }
