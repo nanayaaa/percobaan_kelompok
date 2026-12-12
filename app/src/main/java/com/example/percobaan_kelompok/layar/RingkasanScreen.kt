@@ -30,18 +30,21 @@ import com.example.percobaan_kelompok.model.formatRupiah
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RingkasanScreen(
-    sisaSaldo: Int,
-    daftarTransaksi: List<Transaksi>,
-    onKeluar: () -> Unit,
-    bottomBar: @Composable () -> Unit = {}
+    sisaSaldo: Int,                        // Sisa saldo hasil perhitungan di PocketLog.kt
+    daftarTransaksi: List<Transaksi>,      // Semua transaksi yang ingin dihitung
+    onKeluar: () -> Unit,                  // Lambda aksi saat tombol "Keluar" di TopAppBar ditekan
+    bottomBar: @Composable () -> Unit = {} // Slot Bar Bawah (NavigationBar) yang dikirim dari PocketLog.kt
 ) {
+    // Menjumlahkan seluruh field 'nominal' dari semua item di daftarTransaksi.
     val totalPengeluaran = daftarTransaksi.sumOf { it.nominal }
 
+    // Scaffold dengan TopAppBar di atas dan bottomBar (Bar Bawah) di bawah.
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Ringkasan") },
                 actions = {
+                    // Tombol aksi di sisi kanan TopAppBar untuk logout.
                     TextButton(onClick = onKeluar) {
                         Text("Keluar", color = MaterialTheme.colorScheme.error)
                     }
@@ -53,10 +56,11 @@ fun RingkasanScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding)     // Mencegah konten tertutup TopAppBar dan BarBawah
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp) // Jarak antar blok otomatis 12 dp
         ) {
+            // Kartu ringkasan utama: menampilkan Total Pengeluaran, jumlah transaksi, dan sisa saldo.
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text("Total pengeluaran")
@@ -74,13 +78,19 @@ fun RingkasanScreen(
                 }
             }
 
+            // Perulangan untuk setiap kategori ("Makan", "Transport", "Kuliah", "Lainnya").
             for (kategori in daftarKategori) {
+                // Menyaring transaksi yang kategorinya cocok, lalu menjumlahkan nominalnya.
                 val jumlahKategori = daftarTransaksi
                     .filter { it.kategori == kategori }
                     .sumOf { it.nominal }
+
+                // Menghitung rasio (0.0 sampai 1.0) untuk batang progres.
+                // Jika totalPengeluaran == 0, hindari pembagian dengan nol agar tidak crash.
                 val bagian = if (totalPengeluaran == 0) 0f else jumlahKategori.toFloat() / totalPengeluaran
 
                 Column {
+                    // Row menyusun teks nama kategori di kiri dan nominal + persen di kanan.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -89,6 +99,7 @@ fun RingkasanScreen(
                         Text("${formatRupiah(jumlahKategori)} (${(bagian * 100).toInt()}%)")
                     }
                     Spacer(Modifier.height(6.dp))
+                    // Batang progres horizontal sesuai persentase pengeluaran kategori ini.
                     LinearProgressIndicator(
                         progress = { bagian },
                         modifier = Modifier.fillMaxWidth()
@@ -99,6 +110,7 @@ fun RingkasanScreen(
     }
 }
 
+// @Preview untuk melihat pratinjau RingkasanScreen langsung di Android Studio.
 @Preview(showBackground = true)
 @Composable
 fun PratinjauRingkasan() {
@@ -110,7 +122,8 @@ fun PratinjauRingkasan() {
             bottomBar = {
                 _root_ide_package_.com.example.percobaan_kelompok.navigasi.BarBawah(
                     ruteAktif = _root_ide_package_.com.example.percobaan_kelompok.navigasi.Rute.RINGKASAN,
-                    onPilih = {})
+                    onPilih = {}
+                )
             }
         )
     }

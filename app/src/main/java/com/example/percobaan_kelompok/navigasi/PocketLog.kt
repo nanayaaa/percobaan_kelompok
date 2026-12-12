@@ -32,14 +32,15 @@ import com.example.percobaan_kelompok.util.SesiLogin
 private const val USERNAME_DUMMY = "admin"
 private const val PASSWORD_DUMMY = "123456"
 
+// Fungsi validasi login: bernilai true hanya jika username & password sama persis dengan akun dummy.
 fun bolehMasuk(username: String, password: String): Boolean =
     username == USERNAME_DUMMY && password == PASSWORD_DUMMY
 
-// Daftar nama rute layar di NavHost
+// Daftar nama rute layar di NavHost agar tidak salah ketik saat memanggil navigate()
 object Rute {
-    const val LOGIN = "login"
-    const val BERANDA = "beranda"
-    const val RINGKASAN = "ringkasan"
+    const val LOGIN = "login"       // Rute halaman Login
+    const val BERANDA = "beranda"   // Rute halaman Beranda
+    const val RINGKASAN = "ringkasan" // Rute halaman Ringkasan
     const val FORM = "form?id={id}" // id = -1 untuk Tambah, id >= 0 untuk Edit
 }
 
@@ -71,7 +72,8 @@ fun PocketLogApp(sesi: SesiLogin) {
     val entryAktif by navController.currentBackStackEntryAsState()
     val ruteAktif = entryAktif?.destination?.route
 
-    // Menentukan layar pertama berdasarkan status login di SharedPreferences
+    // Menentukan layar pertama (startDestination) saat aplikasi dibuka.
+    // Jika SharedPreferences mencatat sudah_login = true, langsung masuk Beranda (tidak lewat Login).
     val awal = remember {
         if (sesi.sudahLogin()) Rute.BERANDA else Rute.LOGIN
     }
@@ -99,7 +101,8 @@ fun PocketLogApp(sesi: SesiLogin) {
         )
     }
 
-    // Aksi keluar: hapus sesi di SharedPreferences lalu buang layar utama dari tumpukan
+    // Aksi keluar: hapus sesi di SharedPreferences lalu buang layar Beranda dari tumpukan (back stack).
+    // popUpTo(Rute.BERANDA) { inclusive = true } memastikan tombol Back HP dari Login langsung keluar aplikasi.
     val aksiKeluar = {
         sesi.keluar()
         navController.navigate(Rute.LOGIN) {
@@ -111,15 +114,17 @@ fun PocketLogApp(sesi: SesiLogin) {
 
         // 1. Layar Login (memeriksa akun dummy USERNAME_DUMMY & PASSWORD_DUMMY)
         composable(Rute.LOGIN) {
+            // State lokal pesan error (cukup pakai remember biasa, tidak perlu SharedPreferences).
             var pesanError by remember { mutableStateOf<String?>(null) }
 
             _root_ide_package_.com.example.percobaan_kelompok.layar.LoginScreen(
                 pesanError = pesanError,
                 onMasuk = { username, password ->
-                    val userBersih = username.trim()
+                    val userBersih = username.trim() // Membuang spasi berlebih di awal/akhir username
                     if (bolehMasuk(userBersih, password)) {
                         pesanError = null
-                        sesi.simpanLogin(userBersih)
+                        sesi.simpanLogin(userBersih) // Simpan sesi login ke SharedPreferences
+                        // Pindah ke Beranda sambil membuang Login dari tumpukan agar Back tidak kembali ke Login.
                         navController.navigate(Rute.BERANDA) {
                             popUpTo(Rute.LOGIN) { inclusive = true }
                         }
@@ -145,13 +150,13 @@ fun PocketLogApp(sesi: SesiLogin) {
             )
         }
 
-        // 3. Layar Ringkasan (tab utama)
+        // 3. Layar Ringkasan (tab utama, menampilkan total pengeluaran & progres per kategori)
         composable(Rute.RINGKASAN) {
             _root_ide_package_.com.example.percobaan_kelompok.layar.RingkasanScreen(
                 sisaSaldo = sisaSaldo,
                 daftarTransaksi = daftarTransaksi,
-                onKeluar = aksiKeluar,
-                bottomBar = barBawah
+                onKeluar = aksiKeluar, // Kirim fungsi aksiKeluar ke tombol "Keluar" di TopAppBar Ringkasan
+                bottomBar = barBawah   // Kirim komponen BarBawah agar tab Beranda <-> Ringkasan tetap tampil
             )
         }
 
